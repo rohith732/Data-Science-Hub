@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Data Science Portfolio API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: predict
+    description: ML prediction endpoints
+  - name: insights
+    description: Dataset insights and model stats
 paths:
   /healthz:
     get:
@@ -24,6 +27,167 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /predict/titanic:
+    post:
+      operationId: predictTitanic
+      tags: [predict]
+      summary: Predict Titanic survival
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TitanicInput"
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TitanicResult"
+
+  /predict/iris:
+    post:
+      operationId: predictIris
+      tags: [predict]
+      summary: Classify Iris flower species
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IrisInput"
+      responses:
+        "200":
+          description: Classification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IrisResult"
+
+  /predict/movie-rating:
+    post:
+      operationId: predictMovieRating
+      tags: [predict]
+      summary: Predict movie rating
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovieInput"
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieResult"
+
+  /predict/sales:
+    post:
+      operationId: predictSales
+      tags: [predict]
+      summary: Predict sales from advertising spend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SalesInput"
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesResult"
+
+  /predict/fraud:
+    post:
+      operationId: predictFraud
+      tags: [predict]
+      summary: Detect credit card fraud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FraudInput"
+      responses:
+        "200":
+          description: Detection result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudResult"
+
+  /insights/titanic:
+    get:
+      operationId: getTitanicInsights
+      tags: [insights]
+      summary: Get Titanic dataset insights and model metrics
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TitanicInsights"
+
+  /insights/iris:
+    get:
+      operationId: getIrisInsights
+      tags: [insights]
+      summary: Get Iris dataset insights and model metrics
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IrisInsights"
+
+  /insights/movie:
+    get:
+      operationId: getMovieInsights
+      tags: [insights]
+      summary: Get movie rating dataset insights
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieInsights"
+
+  /insights/sales:
+    get:
+      operationId: getSalesInsights
+      tags: [insights]
+      summary: Get sales dataset insights and model metrics
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesInsights"
+
+  /insights/fraud:
+    get:
+      operationId: getFraudInsights
+      tags: [insights]
+      summary: Get fraud detection dataset insights
+      responses:
+        "200":
+          description: Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudInsights"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +198,356 @@ components:
       required:
         - status
 
+    TitanicInput:
+      type: object
+      required: [pclass, sex, age, sibSp, parch, fare, embarked]
+      properties:
+        pclass:
+          type: integer
+          description: Passenger class (1, 2, or 3)
+        sex:
+          type: string
+          description: male or female
+        age:
+          type: number
+          description: Passenger age
+        sibSp:
+          type: integer
+          description: Number of siblings/spouses aboard
+        parch:
+          type: integer
+          description: Number of parents/children aboard
+        fare:
+          type: number
+          description: Ticket fare
+        embarked:
+          type: string
+          description: Port of embarkation (C, Q, or S)
+
+    TitanicResult:
+      type: object
+      required: [survived, probability, confidence, factors]
+      properties:
+        survived:
+          type: boolean
+        probability:
+          type: number
+        confidence:
+          type: string
+        factors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Factor"
+
+    IrisInput:
+      type: object
+      required: [sepalLength, sepalWidth, petalLength, petalWidth]
+      properties:
+        sepalLength:
+          type: number
+        sepalWidth:
+          type: number
+        petalLength:
+          type: number
+        petalWidth:
+          type: number
+
+    IrisResult:
+      type: object
+      required: [species, probabilities, confidence]
+      properties:
+        species:
+          type: string
+        probabilities:
+          type: object
+          properties:
+            setosa:
+              type: number
+            versicolor:
+              type: number
+            virginica:
+              type: number
+          required: [setosa, versicolor, virginica]
+        confidence:
+          type: string
+
+    MovieInput:
+      type: object
+      required: [genre, director, leadActor, budget, year, runtime]
+      properties:
+        genre:
+          type: string
+        director:
+          type: string
+        leadActor:
+          type: string
+        budget:
+          type: number
+          description: Budget in millions USD
+        year:
+          type: integer
+        runtime:
+          type: integer
+          description: Runtime in minutes
+
+    MovieResult:
+      type: object
+      required: [rating, confidence, breakdown]
+      properties:
+        rating:
+          type: number
+          description: Predicted rating out of 10
+        confidence:
+          type: string
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/Factor"
+
+    SalesInput:
+      type: object
+      required: [tvBudget, radioBudget, newspaperBudget]
+      properties:
+        tvBudget:
+          type: number
+          description: TV advertising budget in thousands USD
+        radioBudget:
+          type: number
+          description: Radio advertising budget in thousands USD
+        newspaperBudget:
+          type: number
+          description: Newspaper advertising budget in thousands USD
+
+    SalesResult:
+      type: object
+      required: [predictedSales, unit, confidence, breakdown]
+      properties:
+        predictedSales:
+          type: number
+        unit:
+          type: string
+        confidence:
+          type: string
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/Factor"
+
+    FraudInput:
+      type: object
+      required: [amount, hour, merchantCategory, distanceFromHome, onlineTransaction, unusualLocation]
+      properties:
+        amount:
+          type: number
+          description: Transaction amount in USD
+        hour:
+          type: integer
+          description: Hour of transaction (0-23)
+        merchantCategory:
+          type: string
+          description: Category of merchant
+        distanceFromHome:
+          type: number
+          description: Distance from home in miles
+        onlineTransaction:
+          type: boolean
+        unusualLocation:
+          type: boolean
+
+    FraudResult:
+      type: object
+      required: [isFraud, riskScore, riskLevel, factors]
+      properties:
+        isFraud:
+          type: boolean
+        riskScore:
+          type: number
+          description: Risk score 0-100
+        riskLevel:
+          type: string
+          description: low, medium, high, critical
+        factors:
+          type: array
+          items:
+            $ref: "#/components/schemas/Factor"
+
+    Factor:
+      type: object
+      required: [label, impact, value]
+      properties:
+        label:
+          type: string
+        impact:
+          type: string
+          description: positive, negative, or neutral
+        value:
+          type: string
+
+    TitanicInsights:
+      type: object
+      required: [totalPassengers, survived, survivalRate, byClass, byGender, modelMetrics, ageDistribution]
+      properties:
+        totalPassengers:
+          type: integer
+        survived:
+          type: integer
+        survivalRate:
+          type: number
+        byClass:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        byGender:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        modelMetrics:
+          $ref: "#/components/schemas/ClassificationMetrics"
+        ageDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/BucketStat"
+
+    IrisInsights:
+      type: object
+      required: [totalSamples, species, modelMetrics, featureImportance, scatterData]
+      properties:
+        totalSamples:
+          type: integer
+        species:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        modelMetrics:
+          $ref: "#/components/schemas/ClassificationMetrics"
+        featureImportance:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureStat"
+        scatterData:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScatterPoint"
+
+    MovieInsights:
+      type: object
+      required: [totalMovies, avgRating, ratingDistribution, topGenres, modelMetrics]
+      properties:
+        totalMovies:
+          type: integer
+        avgRating:
+          type: number
+        ratingDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/BucketStat"
+        topGenres:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        modelMetrics:
+          $ref: "#/components/schemas/RegressionMetrics"
+
+    SalesInsights:
+      type: object
+      required: [totalRecords, avgSales, channelCorrelations, modelMetrics, trendData]
+      properties:
+        totalRecords:
+          type: integer
+        avgSales:
+          type: number
+        channelCorrelations:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeatureStat"
+        modelMetrics:
+          $ref: "#/components/schemas/RegressionMetrics"
+        trendData:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScatterPoint"
+
+    FraudInsights:
+      type: object
+      required: [totalTransactions, fraudCount, fraudRate, riskByCategory, modelMetrics, amountDistribution]
+      properties:
+        totalTransactions:
+          type: integer
+        fraudCount:
+          type: integer
+        fraudRate:
+          type: number
+        riskByCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        modelMetrics:
+          $ref: "#/components/schemas/ClassificationMetrics"
+        amountDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/BucketStat"
+
+    ClassificationMetrics:
+      type: object
+      required: [accuracy, precision, recall, f1Score]
+      properties:
+        accuracy:
+          type: number
+        precision:
+          type: number
+        recall:
+          type: number
+        f1Score:
+          type: number
+
+    RegressionMetrics:
+      type: object
+      required: [r2Score, mae, rmse]
+      properties:
+        r2Score:
+          type: number
+        mae:
+          type: number
+        rmse:
+          type: number
+
+    CategoryStat:
+      type: object
+      required: [label, count, percentage]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        percentage:
+          type: number
+
+    BucketStat:
+      type: object
+      required: [range, count]
+      properties:
+        range:
+          type: string
+        count:
+          type: integer
+
+    FeatureStat:
+      type: object
+      required: [feature, importance]
+      properties:
+        feature:
+          type: string
+        importance:
+          type: number
+
+    ScatterPoint:
+      type: object
+      required: [x, y, label]
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        label:
+          type: string
