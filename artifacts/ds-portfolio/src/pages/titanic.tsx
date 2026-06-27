@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { usePredictTitanic, useGetTitanicInsights, getGetTitanicInsightsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -246,7 +246,7 @@ export default function Titanic() {
             <Card className="bg-card/50">
               <CardContent className="p-4 flex flex-col items-center justify-center text-center">
                 <Percent className="w-5 h-5 text-green-500 mb-2" />
-                <div className="text-2xl font-bold">{isInsightsLoading ? <Skeleton className="h-8 w-16" /> : `${(insights?.survivalRate || 0).toFixed(1)}%`}</div>
+                <div className="text-2xl font-bold">{isInsightsLoading ? <Skeleton className="h-8 w-16" /> : `${((insights?.survivalRate || 0) * 100).toFixed(1)}%`}</div>
                 <div className="text-xs text-muted-foreground mt-1">Survival Rate</div>
               </CardContent>
             </Card>
@@ -296,24 +296,17 @@ export default function Titanic() {
                   <Skeleton className="w-full h-full" />
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={insights.byGender}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={80}
-                        paddingAngle={5}
-                        dataKey="percentage"
-                        nameKey="label"
-                        label={({ label, value }) => `${label} (${value.toFixed(0)}%)`}
-                      >
-                        {insights.byGender.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={index === 0 ? "hsl(var(--primary))" : "hsl(var(--chart-2))"} />
+                    <BarChart data={insights.byGender} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                      <XAxis dataKey="label" stroke="#888" fontSize={12} />
+                      <YAxis stroke="#888" fontSize={12} domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
+                      <Tooltip contentStyle={{ backgroundColor: '#111', borderColor: '#333' }} formatter={(v: number) => [`${v.toFixed(1)}%`, "Survival Rate"]} />
+                      <Bar dataKey="percentage" radius={[4, 4, 0, 0]} name="Survival %">
+                        {insights.byGender.map((_, index) => (
+                          <Cell key={index} fill={index === 0 ? "hsl(var(--primary))" : "hsl(var(--chart-2))"} />
                         ))}
-                      </Pie>
-                      <Tooltip contentStyle={{ backgroundColor: '#111', borderColor: '#333' }} />
-                    </PieChart>
+                      </Bar>
+                    </BarChart>
                   </ResponsiveContainer>
                 )}
               </CardContent>
